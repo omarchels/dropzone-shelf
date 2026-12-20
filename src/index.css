@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  /* Primitives — Amber Liquid Glass */
+  --dz-smoke-950: #18120b;
+  --dz-amber-200: #fde68a;
+  --dz-amber-300: #fcd34d;
+  --dz-amber-400: #fbbf24;
+  --dz-amber-500: #f59e0b;
+
+  /* Semantic Tokens */
+  --dz-surface-glass: rgba(24, 18, 11, 0.40);
+  --dz-surface-card: rgba(255, 255, 255, 0.07);
+  --dz-surface-card-hover: rgba(255, 255, 255, 0.13);
+  --dz-border-subtle: rgba(255, 255, 255, 0.12);
+  --dz-border-accent: rgba(252, 211, 77, 0.30);
+  --dz-text-primary: rgba(255, 251, 242, 0.95);
+  --dz-text-secondary: rgba(254, 243, 199, 0.56);
+  --dz-glow-amber: rgba(245, 158, 11, 0.18);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    background-color: transparent !important;
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--dz-text-primary);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid rgba(251, 191, 36, 0.65);
+    outline-offset: 1px;
+  }
+}
+
+.acrylic-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.acrylic-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.acrylic-scroll::-webkit-scrollbar-thumb {
+  background: rgba(253, 230, 138, 0.20);
+  border-radius: 9999px;
+}
+
+.acrylic-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.42);
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.78;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.drop-ring-pulse {
+  animation: pulseGlow 1.5s ease-in-out infinite;
+}
+
+@keyframes dzShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.dz-progress-track {
+  position: relative;
+  overflow: hidden;
+  background: rgba(245, 158, 11, 0.16);
+}
+
+.dz-progress-bar {
+  position: relative;
+  width: 45%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.25), #fde68a, rgba(245, 158, 11, 0.25));
+  animation: dzShimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop-ring-pulse,
+  .dz-progress-bar {
+    animation: none;
+  }
+}

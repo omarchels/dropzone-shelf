@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>DropZone Shelf — Secure Local Drop</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07100c;
+      --bg-glow: #0d2b1e;
+      --card: rgba(10, 26, 20, 0.78);
+      --border: rgba(16, 185, 129, 0.24);
+      --border-soft: rgba(16, 185, 129, 0.14);
+      --text: rgba(236, 253, 245, 0.96);
+      --muted: rgba(167, 243, 208, 0.62);
+      --emerald: #10b981;
+      --mint: #34d399;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, var(--bg-glow) 0%, var(--bg) 56%);
+      color: var(--text);
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.16);
+    }
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #0a1410, #0f291e);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-inner {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      border-left: 2px solid var(--mint);
+      border-right: 2px solid var(--mint);
+      border-bottom: 2px solid var(--mint);
+    }
+    .title { font-size: 16px; font-weight: 700; margin: 0; }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--mint);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+    .badge-burn {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+    .card {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.12);
+    }
+    .hidden { display: none !important; }
+    .gate-card {
+      text-align: center;
+      padding: 28px 18px;
+    }
+    .gate-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .gate-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 18px;
+      line-height: 1.45;
+    }
+    .pin-form {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .pin-input {
+      width: 180px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      padding: 11px 12px 11px 18px;
+      border-radius: 14px;
+      background: rgba(4, 15, 11, 0.9);
+      border: 1.5px solid rgba(16, 185, 129, 0.4);
+      color: var(--text);
+      outline: none;
+    }
+    .pin-input:focus {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+    }
+    .pin-error {
+      font-size: 12.5px;
+      color: var(--rose);
+      min-height: 18px;
+    }
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 22px 16px;
+      border-radius: 14px;
+      border: 1.5px dashed rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.08);
+      text-align: center;
+      cursor: pointer;
+    }
+    .upload-box strong { font-size: 15px; color: #d1fae5; }
+    .upload-box span { font-size: 12.5px; color: var(--muted); }
+    input[type="file"] { display: none; }
+    .progress-wrap {
+      display: none;
+      margin-top: 12px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), #6ee7b7);
+      transition: width 0.15s ease;
+    }
+    .status { font-size: 12.5px; color: var(--muted); margin-top: 8px; text-align: center; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-primary {
+      flex: 1;
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #ecfdf5;
+    }
+    .btn-pin {
+      width: 180px;
+      background: rgba(16, 185, 129, 0.26);
+      border-color: rgba(52, 211, 153, 0.52);
+    }
+    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(6, 20, 15, 0.65);
+      border: 1px solid var(--border-soft);
+    }
+    .row-info { min-width: 0; flex: 1; }
+    .row-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .row-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .dl {
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #ecfdf5;
+      flex-shrink: 0;
+    }
+    .empty { font-size: 13px; color: var(--muted); text-align: center; padding: 18px 0; }
+    .burn-note {
+      font-size: 12px;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      border-radius: 10px;
+      padding: 8px 11px;
+      margin-top: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="title-group">
+        <div class="logo"><div class="logo-inner"></div></div>
+        <h1 class="title">DropZone Shelf</h1>
+      </div>
+      <div class="badges">
+        <span class="badge" id="protoBadge">Local Drop</span>
+        <span class="badge badge-burn hidden" id="burnBadge">Сгорание</span>
+      </div>
+    </div>
+
+    <div class="card gate-card hidden" id="blockedCard">
+      <h2 class="gate-title">Доступ запрещён</h2>
+      <p class="gate-sub" id="blockedMsg">Сессия уже привязана к другому устройству или ссылка устарела.</p>
+    </div>
+
+    <div class="card gate-card hidden" id="pinCard">
+      <h2 class="gate-title">Введите PIN-код</h2>
+      <p class="gate-sub">Эта сессия защищена 4-значным кодом. После входа доступ привяжется к этому устройству.</p>
+      <form class="pin-form" id="pinForm">
+        <input
+          id="pinInput"
+          class="pin-input"
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]{4}"
+          maxlength="4"
+          autocomplete="one-time-code"
+          placeholder="••••"
+          required
+        />
+        <button class="btn btn-pin" type="submit" id="pinSubmitBtn">Войти</button>
+        <div class="pin-error" id="pinError"></div>
+      </form>
+    </div>
+
+    <div class="card hidden" id="uploadCard">
+      <label class="upload-box" id="dropArea">
+        <strong>Отправить файлы на ПК</strong>
+        <span>Нажмите для выбора фото, видео или документов</span>
+        <input id="fileInput" type="file" multiple />
+      </label>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="status" id="uploadStatus"></div>
+    </div>
+
+    <div class="card hidden" id="filesCard">
+      <div class="actions">
+        <a class="btn btn-primary" id="downloadAllBtn" href="#">Скачать всё (ZIP)</a>
+        <button class="btn" id="refreshBtn" type="button">Обновить</button>
+      </div>
+      <div class="burn-note hidden" id="burnNote">Режим сгорания: скачанные файлы автоматически убираются с полки ПК</div>
+      <div class="list" id="fileList"></div>
+    </div>
+  </div>
+
+  <script>
+    const token = new URLSearchParams(window.location.search).get('t') || '';
+    const q = '?t=' + encodeURIComponent(token);
+
+    const blockedCard = document.getElementById('blockedCard');
+    const blockedMsg = document.getElementById('blockedMsg');
+    const pinCard = document.getElementById('pinCard');
+    const pinForm = document.getElementById('pinForm');
+    const pinInput = document.getElementById('pinInput');
+    const pinError = document.getElementById('pinError');
+    const uploadCard = document.getElementById('uploadCard');
+    const filesCard = document.getElementById('filesCard');
+    const burnBadge = document.getElementById('burnBadge');
+    const protoBadge = document.getElementById('protoBadge');
+    const burnNote = document.getElementById('burnNote');
+
+    const fileListEl = document.getElementById('fileList');
+    const fileInputEl = document.getElementById('fileInput');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const uploadStatus = document.getElementById('uploadStatus');
+
+    let burnAfterDownload = false;
+    downloadAllBtn.href = '/api/download-all' + q;
+
+    function showBlocked(msg) {
+      pinCard.classList.add('hidden');
+      uploadCard.classList.add('hidden');
+      filesCard.classList.add('hidden');
+      if (msg) blockedMsg.textContent = msg;
+      blockedCard.classList.remove('hidden');
+    }
+
+    function showApp() {
+      blockedCard.classList.add('hidden');
+      pinCard.classList.add('hidden');
+      uploadCard.classList.remove('hidden');
+      filesCard.classList.remove('hidden');
+      if (burnAfterDownload) {
+        burnBadge.classList.remove('hidden');
+        burnNote.classList.remove('hidden');
+      }
+      loadFiles();
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 Б';
+      const units = ['Б', 'КБ', 'МБ', 'ГБ'];
+      const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      const val = bytes / Math.pow(1024, i);
+      return (i === 0 ? val : val.toFixed(1)) + ' ' + units[i];
+    }
+
+    async function initSession() {
+      try {
+        const res = await fetch('/api/session' + q, { credentials: 'same-origin' });
+        if (res.status === 403) {
+          showBlocked('Доступ запрещён: сессия уже привязана к другому устройству.');
+          return;
+        }
+        if (!res.ok) {
+          showBlocked('Сессия недоступна или устарела.');
+          return;
+        }
+        const info = await res.json();
+        burnAfterDownload = Boolean(info.burnAfterDownload);
+        if (protoBadge) {
+          protoBadge.textContent = info.httpsEnabled ? 'HTTPS · TLS' : 'HTTP · Дом';
+        }
+        if (info.burnAfterDownload) {
+          burnBadge.classList.remove('hidden');
+        }
+        if (info.pinRequired && !info.unlocked) {
+          pinCard.classList.remove('hidden');
+          pinInput.focus();
+        } else {
+          showApp();
+        }
+      } catch {
+        showBlocked('Не удалось подключиться к ПК. Проверьте Wi-Fi.');
+      }
+    }
+
+    pinForm.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      pinError.textContent = '';
+      const pin = (pinInput.value || '').trim();
+      if (!/^\d{4}$/.test(pin)) {
+        pinError.textContent = 'Введите ровно 4 цифры';
+        return;
+      }
+      try {
+        const res = await fetch('/api/verify-pin' + q, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin }),
+        });
+        if (res.ok) {
+          showApp();
+        } else if (res.status === 401) {
+          pinError.textContent = 'Неверный PIN-код';
+          pinInput.value = '';
+          pinInput.focus();
+        } else if (res.status === 429) {
+          pinError.textContent = 'Слишком много попыток';
+        } else if (res.status === 403) {
+          showBlocked('Доступ запрещён: сессия уже привязана к другому устройству.');
+        } else {
+          pinError.textContent = 'Ошибка проверки PIN';
+        }
+      } catch {
+        pinError.textContent = 'Сбой соединения с ПК';
+      }
+    });
+
+    async function loadFiles() {
+      try {
+        const res = await fetch('/api/files' + q, { credentials: 'same-origin' });
+        if (res.status === 403) {
+          showBlocked('Доступ запрещён: сессия уже привязана к другому устройству.');
+          return;
+        }
+        if (res.status === 401) {
+          uploadCard.classList.add('hidden');
+          filesCard.classList.add('hidden');
+          pinCard.classList.remove('hidden');
+          return;
+        }
+        if (!res.ok) {
+          fileListEl.innerHTML = '<div class="empty">Сессия недоступна или устарела</div>';
+          return;
+        }
+        const files = await res.json();
+        if (!files.length) {
+          downloadAllBtn.style.opacity = '0.45';
+          downloadAllBtn.style.pointerEvents = 'none';
+          fileListEl.innerHTML = '<div class="empty">На полке ПК пока нет файлов</div>';
+          return;
+        }
+        downloadAllBtn.style.opacity = '1';
+        downloadAllBtn.style.pointerEvents = 'auto';
+
+        fileListEl.innerHTML = '';
+        for (const item of files) {
+          const row = document.createElement('div');
+          row.className = 'row';
+
+          const info = document.createElement('div');
+          info.className = 'row-info';
+
+          const name = document.createElement('div');
+          name.className = 'row-name';
+          name.textContent = item.name;
+
+          const meta = document.createElement('div');
+          meta.className = 'row-meta';
+          meta.textContent = item.kind === 'directory'
+            ? 'Папка (скачается как ZIP)'
+            : formatBytes(item.sizeBytes) + (item.extension ? ' • ' + item.extension.toUpperCase() : '');
+
+          info.appendChild(name);
+          info.appendChild(meta);
+
+          const link = document.createElement('a');
+          link.className = 'dl';
+          link.href = '/api/download/' + encodeURIComponent(item.id) + q;
+          link.textContent = 'Скачать';
+          if (burnAfterDownload) {
+            link.addEventListener('click', () => {
+              window.setTimeout(loadFiles, 1200);
+            });
+          }
+
+          row.appendChild(info);
+          row.appendChild(link);
+          fileListEl.appendChild(row);
+        }
+      } catch {
+        fileListEl.innerHTML = '<div class="empty">Не удалось подключиться к ПК</div>';
+      }
+    }
+
+    function uploadFiles(fileList) {
+      if (!fileList || !fileList.length) return;
+      const form = new FormData();
+      for (const file of fileList) {
+        form.append('file', file, file.name);
+      }
+
+      progressWrap.style.display = 'block';
+      progressFill.style.width = '0%';
+      uploadStatus.textContent = 'Загрузка на ПК...';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', '/api/upload' + q);
+      xhr.withCredentials = true;
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable) {
+          const pct = Math.round((ev.loaded / ev.total) * 100);
+          progressFill.style.width = pct + '%';
+          uploadStatus.textContent = 'Загрузка: ' + pct + '%';
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          progressFill.style.width = '100%';
+          uploadStatus.textContent = 'Отправлено на полку ПК!';
+          fileInputEl.value = '';
+          loadFiles();
+        } else if (xhr.status === 403) {
+          showBlocked('Доступ запрещён: сессия уже привязана к другому устройству.');
+        } else {
+          uploadStatus.textContent = 'Ошибка загрузки: ' + xhr.status;
+        }
+      };
+      xhr.onerror = () => {
+        uploadStatus.textContent = 'Сбой соединения при загрузке';
+      };
+      xhr.send(form);
+    }
+
+    downloadAllBtn.addEventListener('click', () => {
+      if (burnAfterDownload) {
+        window.setTimeout(loadFiles, 1400);
+      }
+    });
+    fileInputEl.addEventListener('change', () => uploadFiles(fileInputEl.files));
+    refreshBtn.addEventListener('click', loadFiles);
+
+    initSession();
+  </script>
+</body>
+</html>
